@@ -169,6 +169,18 @@ bool check_parentheses(int p, int q) {
   return stack == 0; // All parentheses matched
 }
 
+unsigned int op_priority(int op) {
+  switch (tokens[op].type) {
+    case '+':
+    case '-': return 1;
+    case '*':
+    case '/': return 2;
+    case '&': return 3;
+    case '|': return 4;
+    default: return 0; // Not an operator
+  }
+}
+
 unsigned int find_main_op(int p, int q) {
   int stack = 0;
   int op = -1;
@@ -188,6 +200,10 @@ unsigned int find_main_op(int p, int q) {
                               tokens[i].type == '*' || tokens[i].type == '/' ||
                               tokens[i].type == '&' || tokens[i].type == '|')) {
       if (op == -1 || tokens[i].type < op_type) {
+        if(op != -1 && op_priority(i) > op_priority(op)) {
+          // If the current operator has higher precedence, update the main operator
+          continue;
+        }
         op = i;
         op_type = tokens[i].type;
       }
