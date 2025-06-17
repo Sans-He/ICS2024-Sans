@@ -118,6 +118,7 @@ static bool make_token(char *e) {
          * to record the token in the array `tokens'. For certain types
          * of tokens, some extra actions should be performed.
          */
+        tokens[nr_token].str[0] = '\0'; // Initialize the string
         switch (rules[i].token_type) {
           case TK_NOTYPE: break; // do nothing
           case TK_EQ: tokens[nr_token].type = TK_EQ; break;
