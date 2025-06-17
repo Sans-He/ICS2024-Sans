@@ -254,7 +254,9 @@ word_t expr(char *e, bool *success) {
     assert(0);
     return 0;
   }
-
+  for(int i=0;i< nr_token; i++) {
+    Log("tokens[%d]: type=%d, str=%s\n", i, tokens[i].type, tokens[i].str);
+  }
   /* TODO: Insert codes to evaluate the expression. */
   return eval(0, nr_token - 1);
 }
