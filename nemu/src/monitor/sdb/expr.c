@@ -129,7 +129,7 @@ static bool make_token(char *e) {
           case '&': tokens[nr_token].type = '&'; break;
           case '|': tokens[nr_token].type = '|'; break;
           case TK_NUM: {
-            printf("sprintf: %d",sprintf(tokens[nr_token].str, "%.*s", substr_len, substr_start));
+            sprintf(tokens[nr_token].str, "%.*s", substr_len, substr_start);
           }
         }
         nr_token++;
@@ -237,7 +237,5 @@ word_t expr(char *e, bool *success) {
   }
 
   /* TODO: Insert codes to evaluate the expression. */
-  eval(0, nr_token - 1);
-
-  return 0;
+  return eval(0, nr_token - 1);
 }
