@@ -216,7 +216,7 @@ unsigned int find_main_op(int p, int q) {
       }
     }
   }
-
+  printf("find_main_op: p=%d, q=%d, op=%d, type=%c\n", p, q, op, tokens[op].type);
   return op;
 }
 
