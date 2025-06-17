@@ -54,6 +54,18 @@ static int cmd_q(char *args) {
   return -1;
 }
 
+static int cmd_cal(char *args) {
+  bool success = true;
+  word_t result = expr(args, &success);
+  if (success) {
+    printf("Result: %u\n", result);
+  }
+  else {
+    printf("Error in expression evaluation.\n");
+  }
+  return 0; 
+}
+
 static int cmd_help(char *args);
 
 static struct {
@@ -64,7 +76,7 @@ static struct {
   { "help", "Display information about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
-
+  { "\"","calculate the expression", cmd_cal },
   /* TODO: Add more commands */
 
 };
@@ -106,7 +118,6 @@ void sdb_mainloop() {
 
   for (char *str; (str = rl_gets()) != NULL; ) {
     char *str_end = str + strlen(str);
-
     /* extract the first token as the command */
     char *cmd = strtok(str, " ");
     if (cmd == NULL) { continue; }
@@ -126,7 +137,7 @@ void sdb_mainloop() {
 
     int i;
     for (i = 0; i < NR_CMD; i ++) {
-      if (strcmp(cmd, cmd_table[i].name) == 0) {
+      if (strcmp(cmd, cmd_table[i].name) == 0 || (strcmp(cmd,"\"")==0&&strcmp(cmd_table[i].name,"\"")==0)) {
         if (cmd_table[i].handler(args) < 0) { return; }
         break;
       }

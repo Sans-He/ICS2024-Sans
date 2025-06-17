@@ -21,7 +21,7 @@
 #include <regex.h>
 
 enum {
-  TK_NOTYPE = 256, TK_EQ,
+  TK_NOTYPE = 256, TK_EQ = 257, TK_NUM = 258,
 
   /* TODO: Add more token types */
 
@@ -39,6 +39,15 @@ static struct rule {
   {" +", TK_NOTYPE},    // spaces
   {"\\+", '+'},         // plus
   {"==", TK_EQ},        // equal
+  {"[0-9]+",TK_NUM},    // number
+  {"\\-", '-'},         // minus
+  {"\\*", '*'},         // multiply
+  {"/", '/'},           // divide
+  {"\\(", '('},         // left parenthesis
+  {"\\)", ')'},         // right parenthesis
+  {"!", '!'},           // logical not
+  {"&&", '&'},          // logical and
+  {"\\|\\|", '|'},      // logical or
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -70,6 +79,19 @@ typedef struct token {
 static Token tokens[32] __attribute__((used)) = {};
 static int nr_token __attribute__((used))  = 0;
 
+// static int str_to_int (char *str, int len){
+//   int i;
+//   int res = 0;
+//   for (i = 0; i < len; i++) {
+//     if (str[i] < '0' || str[i] > '9') {
+//       printf("Invalid number: %.*s\n", len, str);
+//       return -1; // Error handling
+//     }
+//     res = res * 10 + (str[i] - '0');
+//   }
+//   return res;
+// }
+
 static bool make_token(char *e) {
   int position = 0;
   int i;
@@ -78,6 +100,10 @@ static bool make_token(char *e) {
   nr_token = 0;
 
   while (e[position] != '\0') {
+    if(e[position] == '"'){
+      position++;
+      continue; // Skip the opening quote
+    }
     /* Try all rules one by one. */
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
@@ -86,18 +112,28 @@ static bool make_token(char *e) {
 
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
-
-        position += substr_len;
-
         /* TODO: Now a new token is recognized with rules[i]. Add codes
          * to record the token in the array `tokens'. For certain types
          * of tokens, some extra actions should be performed.
          */
-
         switch (rules[i].token_type) {
-          default: TODO();
+          case TK_NOTYPE: break; // do nothing
+          case TK_EQ: tokens[nr_token].type = TK_EQ; break;
+          case '+': tokens[nr_token].type = '+'; break;
+          case '-': tokens[nr_token].type = '-'; break;
+          case '*': tokens[nr_token].type = '*'; break;
+          case '/': tokens[nr_token].type = '/'; break;
+          case '(': tokens[nr_token].type = '('; break;
+          case ')': tokens[nr_token].type = ')'; break;
+          case '!': tokens[nr_token].type = '!'; break;
+          case '&': tokens[nr_token].type = '&'; break;
+          case '|': tokens[nr_token].type = '|'; break;
+          case TK_NUM: {
+            sprintf(tokens[nr_token - 1].str, "%.*s", substr_len, substr_start);
+          }
         }
-
+        nr_token++;
+        position += substr_len;
         break;
       }
     }
