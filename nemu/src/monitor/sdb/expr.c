@@ -163,6 +163,9 @@ bool check_parentheses(int p, int q) {
         return false; // Mismatched parentheses
       }
       stack--;
+      if(stack == 0 && i != q) {
+        return false; // Parentheses not properly closed
+      }
     }
   }
 
