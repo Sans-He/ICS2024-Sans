@@ -93,6 +93,7 @@ static int str_to_int (char *str, int len){
 }
 
 static bool make_token(char *e) {
+  printf("%s\n",e);
   int position = 0;
   int i;
   regmatch_t pmatch;
@@ -100,6 +101,7 @@ static bool make_token(char *e) {
   nr_token = 0;
 
   while (e[position] != '\0') {
+    
     if(e[position] == '"'){
       position++;
       continue; // Skip the opening quote
