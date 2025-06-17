@@ -79,18 +79,18 @@ typedef struct token {
 static Token tokens[32] __attribute__((used)) = {};
 static int nr_token __attribute__((used))  = 0;
 
-// static int str_to_int (char *str, int len){
-//   int i;
-//   int res = 0;
-//   for (i = 0; i < len; i++) {
-//     if (str[i] < '0' || str[i] > '9') {
-//       printf("Invalid number: %.*s\n", len, str);
-//       return -1; // Error handling
-//     }
-//     res = res * 10 + (str[i] - '0');
-//   }
-//   return res;
-// }
+static int str_to_int (char *str, int len){
+  int i;
+  int res = 0;
+  for (i = 0; i < len; i++) {
+    if (str[i] < '0' || str[i] > '9') {
+      printf("Invalid number: %.*s\n", len, str);
+      return -1; // Error handling
+    }
+    res = res * 10 + (str[i] - '0');
+  }
+  return res;
+}
 
 static bool make_token(char *e) {
   int position = 0;
@@ -147,6 +147,87 @@ static bool make_token(char *e) {
   return true;
 }
 
+bool check_parentheses(int p, int q) {
+  if (tokens[p].type != '(' || tokens[q].type != ')') {
+    return false;
+  }
+
+  int stack = 0;
+  char check[40];
+  for (int i = p; i <= q; i++) {
+    if (tokens[i].type == '(') {\
+      check[stack] = '(';
+      stack++;
+    } else if (tokens[i].type == ')') {
+      if(check[stack - 1] != '(') {
+        return false; // Mismatched parentheses
+      }
+      stack--;
+    }
+  }
+
+  return stack == 0; // All parentheses matched
+}
+
+unsigned int find_main_op(int p, int q) {
+  int stack = 0;
+  int op = -1;
+  char op_type = '\0';
+  char check[40];
+  for (int i = p; i <= q; i++) {
+    if (tokens[i].type == '(') {
+      check[stack] = '(';
+      stack++;
+    } else if (tokens[i].type == ')') {
+      if(check[stack - 1] != '(') {
+        assert(0); // Mismatched parentheses
+      }
+      check[stack - 1] = '\0';
+      stack--;
+    } else if (stack == 0 && (tokens[i].type == '+' || tokens[i].type == '-' ||
+                              tokens[i].type == '*' || tokens[i].type == '/' ||
+                              tokens[i].type == '&' || tokens[i].type == '|')) {
+      if (op == -1 || tokens[i].type < op_type) {
+        op = i;
+        op_type = tokens[i].type;
+      }
+    }
+  }
+
+  return op;
+}
+
+unsigned int eval(int p, int q) {
+  if (p > q) {
+    assert(0);
+  }
+  else if (p == q) {
+    /* Single token.
+     * For now this token should be a number.
+     * Return the value of the number.
+     */
+    return str_to_int(tokens[p].str, strlen(tokens[p].str));
+  }
+  else if (check_parentheses(p, q) == true) {
+    /* The expression is surrounded by a matched pair of parentheses.
+     * If that is the case, just throw away the parentheses.
+     */
+    return eval(p + 1, q - 1);
+  }
+  else {
+    int op = find_main_op(p, q);
+    int op_type = tokens[op].type;
+    int val1 = eval(p, op - 1);
+    int val2 = eval(op + 1, q);
+    switch (op_type) {
+      case '+': return val1 + val2;
+      case '-': return val1 - val2;/* ... */
+      case '*': return val1 * val2;/* ... */
+      case '/': return val1 / val2;/* ... */
+      default: assert(0);
+    }
+  }
+}
 
 word_t expr(char *e, bool *success) {
   if (!make_token(e)) {
@@ -156,7 +237,7 @@ word_t expr(char *e, bool *success) {
   }
 
   /* TODO: Insert codes to evaluate the expression. */
-  
+  eval(0, nr_token - 1);
 
   return 0;
 }
