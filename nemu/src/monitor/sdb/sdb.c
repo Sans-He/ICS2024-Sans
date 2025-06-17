@@ -49,6 +49,8 @@ static int cmd_c(char *args) {
 
 
 static int cmd_q(char *args) {
+  /* Set the NEMU state to NEMU_QUIT, which will cause the engine to exit. */
+  set_nemu_state(NEMU_QUIT, cpu.pc, 0);
   return -1;
 }
 
