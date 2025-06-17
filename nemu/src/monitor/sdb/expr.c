@@ -206,10 +206,8 @@ unsigned int find_main_op(int p, int q) {
                               tokens[i].type == '*' || tokens[i].type == '/' ||
                               tokens[i].type == '&' || tokens[i].type == '|')) {
       if (op == -1) {
-        if(op != -1 && op_priority(i) > op_priority(op)) {
-          // If the current operator has higher precedence, update the main operator
-          continue;
-        }
+        op = i;
+      }else if(op_priority(tokens[i].type)<op_priority(tokens[op].type)){
         op = i;
       }
     }
