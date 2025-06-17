@@ -191,7 +191,6 @@ unsigned int op_priority(int op) {
 unsigned int find_main_op(int p, int q) {
   int stack = 0;
   int op = -1;
-  char op_type = '\0';
   char check[40];
   for (int i = p; i <= q; i++) {
     if (tokens[i].type == '(') {
@@ -206,13 +205,12 @@ unsigned int find_main_op(int p, int q) {
     } else if (stack == 0 && (tokens[i].type == '+' || tokens[i].type == '-' ||
                               tokens[i].type == '*' || tokens[i].type == '/' ||
                               tokens[i].type == '&' || tokens[i].type == '|')) {
-      if (op == -1 || tokens[i].type < op_type) {
+      if (op == -1) {
         if(op != -1 && op_priority(i) > op_priority(op)) {
           // If the current operator has higher precedence, update the main operator
           continue;
         }
         op = i;
-        op_type = tokens[i].type;
       }
     }
   }
