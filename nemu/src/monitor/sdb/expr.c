@@ -129,7 +129,7 @@ static bool make_token(char *e) {
           case '&': tokens[nr_token].type = '&'; break;
           case '|': tokens[nr_token].type = '|'; break;
           case TK_NUM: {
-            sprintf(tokens[nr_token - 1].str, "%.*s", substr_len, substr_start);
+            sprintf(tokens[0].str, "%.*s", substr_len, substr_start);
           }
         }
         nr_token++;
