@@ -119,9 +119,13 @@ void sdb_mainloop() {
   for (char *str; (str = rl_gets()) != NULL; ) {
     char *str_end = str + strlen(str);
     /* extract the first token as the command */
+
     char *cmd = strtok(str, " ");
     if (cmd == NULL) { continue; }
-
+    if(cmd[0] == '"'){
+      cmd_cal(cmd);
+      continue;
+    }
     /* treat the remaining string as the arguments,
      * which may need further parsing
      */
@@ -137,7 +141,7 @@ void sdb_mainloop() {
 
     int i;
     for (i = 0; i < NR_CMD; i ++) {
-      if (strcmp(cmd, cmd_table[i].name) == 0 || (args[0] == '"' && strcmp(cmd, "\"") == 0)) {
+      if (strcmp(cmd, cmd_table[i].name) == 0) {
         if (cmd_table[i].handler(args) < 0) { return; }
         break;
       }
