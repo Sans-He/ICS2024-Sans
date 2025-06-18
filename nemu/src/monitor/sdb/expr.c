@@ -198,7 +198,7 @@ unsigned int find_main_op(int p, int q) {
       stack++;
     } else if (tokens[i].type == ')') {
       if(check[stack - 1] != '(') {
-        assert(0); // Mismatched parentheses
+        assert(0); // Mismatched parenthesgiut es
       }
       check[stack - 1] = '\0';
       stack--;
