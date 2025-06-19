@@ -55,7 +55,9 @@ int sprintf(char *out, const char *fmt, ...) {
           char *str = va_arg(args, char *);
           for(int j = 0; str[j] != '\0'; j++) {
             out[i] = (str[j]);
+            i++;
           }
+          i--; // Adjust index after copying string
           break;
         }
         default:
