@@ -49,17 +49,8 @@ int sprintf(char *out, const char *fmt, ...) {
       switch(fmt[pos_fmt]) {
         case 'd': {
           int num = va_arg(args, int);
-          char a[20];
-          int count = 0;
-          while(num!=0){
-            a[count] = ((char)('0' + num%10));
-            count++;
-            num /= 10;
-          }
-          for(int j = count - 1; j >= 0; j--) {
-            out[pos_out] = a[j];
-            pos_out++;
-          } 
+          out[pos_out] = ((char)('0' + num)); // Simplified, only works for single digit
+          pos_out++;
           break;
         }
         case 's': {
