@@ -41,36 +41,37 @@ int vsprintf(char *out, const char *fmt, va_list ap) {
 int sprintf(char *out, const char *fmt, ...) {
   va_list args;
   va_start(args, fmt);
-  int i = 0;
-  for(i=0; fmt[i] != '\0'; i++) {
-    if(fmt[i] == '%') {
-      i++;
-      switch(fmt[i]) {
+  int pos_fmt = 0;
+  int pos_out = 0;
+  for(pos_fmt=0; fmt[pos_fmt] != '\0'; pos_fmt++) {
+    if(fmt[pos_fmt] == '%') {
+      pos_fmt++; // Move to the format specifier
+      switch(fmt[pos_fmt]) {
         case 'd': {
           int num = va_arg(args, int);
-          out[i] = ((char)('0' + num)); // Simplified, only works for single digit
+          out[pos_out] = ((char)('0' + num)); // Simplified, only works for single digit
           break;
         }
         case 's': {
           char *str = va_arg(args, char *);
           for(int j = 0; str[j] != '\0'; j++) {
-            out[i] = (str[j]);
-            i++;
+            out[pos_out] = (str[j]);
+            pos_out++;
           }
-          i--; // Adjust index after copying string
           break;
         }
         default:
-          out[i-1] = '%';
-          out[i] = (fmt[i]); // Print the character as is if not recognized
+          pos_fmt--; // If not recognized, stay at the current position
+          out[pos_out] = (fmt[pos_fmt]); // Print the character as is
+          break;
       }
     } else {
-      out[i] = (fmt[i]);
+      out[pos_out] = (fmt[pos_fmt]);
     }
   }
-  out[i] = '\0'; // Null-terminate the string
+  out[pos_out] = '\0'; // Null-terminate the string
   va_end(args);
-  return i; // Return the number of characters written
+  return pos_out; // Return the number of characters written
 }
 
 int snprintf(char *out, size_t n, const char *fmt, ...) {
