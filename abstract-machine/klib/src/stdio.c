@@ -50,6 +50,7 @@ int sprintf(char *out, const char *fmt, ...) {
         case 'd': {
           int num = va_arg(args, int);
           out[pos_out] = ((char)('0' + num)); // Simplified, only works for single digit
+          pos_out++;
           break;
         }
         case 's': {
@@ -63,10 +64,12 @@ int sprintf(char *out, const char *fmt, ...) {
         default:
           pos_fmt--; // If not recognized, stay at the current position
           out[pos_out] = (fmt[pos_fmt]); // Print the character as is
+          pos_out++;
           break;
       }
     } else {
       out[pos_out] = (fmt[pos_fmt]);
+      pos_out++;  
     }
   }
   out[pos_out] = '\0'; // Null-terminate the string
