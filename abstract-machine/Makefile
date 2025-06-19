@@ -7,7 +7,7 @@ html:
 
 ## 1. Basic Setup and Checks
 
-CONFIG_TARGET_AM = y
+CONFIG_TARGET_AM := y
 
 ### Default to create a bare-metal kernel image
 ifeq ($(MAKECMDGOALS),)
