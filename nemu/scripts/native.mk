@@ -26,7 +26,10 @@ $(BINARY):: compile_git
 
 override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt
 override ARGS += $(ARGS_DIFF)
-override ARGS += -b
+
+ifeq ($(BATCH),1)
+	override ARGS += -b
+endif
 
 # Command to execute NEMU
 IMG ?=
