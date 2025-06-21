@@ -127,6 +127,7 @@ void init_monitor(int argc, char *argv[]) {
   init_sdb();
 
   IFDEF(CONFIG_ITRACE, init_disasm());
+  IFDEF(CONFIG_RING_TRACE, init_disasm());
 
   /* Display welcome message. */
   welcome();
