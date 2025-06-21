@@ -65,13 +65,14 @@ static void exec_once(Decode *s, vaddr_t pc) {
   }
   char *p = s->logbuf_ring[s->logbuf_idx];
   p += snprintf(p, sizeof(s->logbuf_ring[s->logbuf_idx]), FMT_WORD ":", s->pc);
+  printf("disassembling\n");
   int ilen = s->snpc - s->pc;
   int i;
   uint8_t *inst = (uint8_t *)&s->isa.inst;
   for (i = ilen - 1; i >= 0; i --) {
      p += snprintf(p, 4, " %02x", inst[i]);
   }
-  printf("disassembling\n");
+  
   int ilen_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
   int space_len = ilen_max - ilen;
   if (space_len < 0) space_len = 0;
