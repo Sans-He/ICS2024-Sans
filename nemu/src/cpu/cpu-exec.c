@@ -164,7 +164,7 @@ void cpu_exec(uint64_t n) {
     case NEMU_END: case NEMU_ABORT:
       #ifdef CONFIG_RING_TRACE
         for(int i=0;i < max_idx ;i ++) {
-          Log("%s\n", logbuf_ring[i]);
+          Log("%s", logbuf_ring[i]);
         }
       #endif
       Log("nemu: %s at pc = " FMT_WORD,
