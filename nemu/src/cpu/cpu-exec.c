@@ -73,7 +73,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
     s->logbuf_idx = 0;
   }
 
-#elif def CONFIG_ITRACE
+#elif CONFIG_ITRACE
   char *p = s->logbuf;
   p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
   int ilen = s->snpc - s->pc;
