@@ -164,8 +164,10 @@ void cpu_exec(uint64_t n) {
     case NEMU_END: case NEMU_ABORT:
       #ifdef CONFIG_RING_TRACE
         for(int i=0;i < max_idx ;i ++) {
-          puts(logbuf_ring[i]);
+          Log("%d:   %s", i,logbuf_ring[i]);
+          
         }
+        Log("last index is %d, last instruction is %s", logbuf_idx, logbuf_ring[logbuf_idx]);
       #endif
       Log("nemu: %s at pc = " FMT_WORD,
           (nemu_state.state == NEMU_ABORT ? ANSI_FMT("ABORT", ANSI_FG_RED) :
