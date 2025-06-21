@@ -64,8 +64,9 @@ static void exec_once(Decode *s, vaddr_t pc) {
     s->logbuf_idx = 0;
   }
   char *p = s->logbuf_ring[s->logbuf_idx];
-  p += snprintf(p, sizeof(s->logbuf_ring[s->logbuf_idx]), FMT_WORD ":", s->pc);
   printf("disassembling\n");
+  p += snprintf(p, sizeof(s->logbuf_ring[s->logbuf_idx]), FMT_WORD ":", s->pc);
+  
   int ilen = s->snpc - s->pc;
   int i;
   uint8_t *inst = (uint8_t *)&s->isa.inst;
