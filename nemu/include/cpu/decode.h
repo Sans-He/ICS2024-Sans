@@ -18,13 +18,17 @@
 
 #include <isa.h>
 
+#ifdef CONFIG_RING_TRACE
+  extern char logbuf_ring[30][128];
+  extern int logbuf_idx;
+  extern int max_idx;
+#endif
+
+
 typedef struct Decode {
   vaddr_t pc;
   vaddr_t snpc; // static next pc
   vaddr_t dnpc; // dynamic next pc
-  IFDEF(CONFIG_RING_TRACE, char logbuf_ring[30][128]);
-  IFDEF(CONFIG_RING_TRACE, int logbuf_idx);
-  IFDEF(CONFIG_RING_TRACE, int max_idx);
   ISADecodeInfo isa;
   IFDEF(CONFIG_ITRACE, char logbuf[128]);
 } Decode;

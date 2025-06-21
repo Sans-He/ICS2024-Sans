@@ -18,6 +18,10 @@
 #include <cpu/difftest.h>
 #include <locale.h>
 
+
+char logbuf_ring[30][128];
+int logbuf_idx = 0;
+int max_idx = 30;
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
  * This is useful when you use the `si' command.
@@ -36,7 +40,7 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
   if (ITRACE_COND) { 
     #ifdef CONFIG_RING_TRACE
-      log_write("%s\n", _this->logbuf_ring[_this->logbuf_idx-1]);
+      // log_write("%s\n", _this->logbuf_ring[_this->logbuf_idx-1]);
     #elif CONFIG_ITRACE
       log_write("%s\n", _this->logbuf);
     #endif
@@ -44,7 +48,7 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #endif
   if (g_print_step) { 
     #ifdef CONFIG_RING_TRACE
-      puts(_this->logbuf_ring[_this->logbuf_idx-1]);
+      puts(logbuf_ring[logbuf_idx-1]);
     #elif defined(CONFIG_ITRACE)
       puts(_this->logbuf);
     #endif
@@ -58,14 +62,12 @@ static void exec_once(Decode *s, vaddr_t pc) {
   isa_exec_once(s);
   cpu.pc = s->dnpc;
 
-  printf("logging\n");
 #ifdef CONFIG_RING_TRACE
-  if(s->logbuf_idx >= s->max_idx) {
-    s->logbuf_idx = 0;
+  if(logbuf_idx >= max_idx) {
+    logbuf_idx = 0;
   }
-  char *p = s->logbuf_ring[s->logbuf_idx];
-  printf("disassembling\n");
-  p += snprintf(p, sizeof(s->logbuf_ring[s->logbuf_idx]), FMT_WORD ":", s->pc);
+  char *p = logbuf_ring[logbuf_idx];
+  p += snprintf(p, sizeof(logbuf_ring[logbuf_idx]), FMT_WORD ":", s->pc);
   
   int ilen = s->snpc - s->pc;
   int i;
@@ -82,9 +84,9 @@ static void exec_once(Decode *s, vaddr_t pc) {
   p += space_len;
   
   void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-  disassemble(p, s->logbuf_ring[s->logbuf_idx] + sizeof(s->logbuf_ring[s->logbuf_idx]) - p,
+  disassemble(p, logbuf_ring[logbuf_idx] + sizeof(logbuf_ring[logbuf_idx]) - p,
       MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, ilen);
-  s->logbuf_idx ++;
+  logbuf_idx ++;
 #elif CONFIG_ITRACE
   char *p = s->logbuf;
   p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
@@ -114,8 +116,8 @@ static void exec_once(Decode *s, vaddr_t pc) {
 
 static void execute(uint64_t n) {
   Decode s;
-  IFDEF(CONFIG_RING_TRACE, s.max_idx = 30);
-  IFDEF(CONFIG_RING_TRACE, s.logbuf_idx = 0);
+  IFDEF(CONFIG_RING_TRACE, max_idx = 30);
+  IFDEF(CONFIG_RING_TRACE, logbuf_idx = 0);
   for (;n > 0; n --) {
     exec_once(&s, cpu.pc);
     g_nr_guest_inst ++;
@@ -160,6 +162,11 @@ void cpu_exec(uint64_t n) {
     case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
     case NEMU_END: case NEMU_ABORT:
+      #ifdef CONFIG_RING_TRACE
+        for(int i=0;i < max_idx ;i ++) {
+          Log("%s\n", logbuf_ring[i]);
+        }
+      #endif
       Log("nemu: %s at pc = " FMT_WORD,
           (nemu_state.state == NEMU_ABORT ? ANSI_FMT("ABORT", ANSI_FG_RED) :
            (nemu_state.halt_ret == 0 ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN) :
