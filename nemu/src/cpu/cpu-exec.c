@@ -58,7 +58,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
   isa_exec_once(s);
   cpu.pc = s->dnpc;
 
-
+  printf("logging\n");
 #ifdef CONFIG_RING_TRACE
   if(s->logbuf_idx >= s->max_idx) {
     s->logbuf_idx = 0;
