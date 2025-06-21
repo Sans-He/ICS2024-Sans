@@ -34,7 +34,13 @@ void device_update();
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) { log_write("%s\n", _this->logbuf); }
+  if (ITRACE_COND) { 
+    #ifdef CONFIG_RING_TRACE
+      log_write("%s\n", _this->logbuf_ring[_this->logbuf_idx-1]);
+    #elif CONFIG_ITRACE
+      log_write("%s\n", _this->logbuf);
+    #endif
+  }
 #endif
   if (g_print_step) { 
     #ifdef CONFIG_RING_TRACE
