@@ -114,6 +114,8 @@ static void exec_once(Decode *s, vaddr_t pc) {
 
 static void execute(uint64_t n) {
   Decode s;
+  IFDEF(CONFIG_RING_TRACE, s.max_idx = 30);
+  IFDEF(CONFIG_RING_TRACE, s.logbuf_idx = 0);
   for (;n > 0; n --) {
     exec_once(&s, cpu.pc);
     g_nr_guest_inst ++;
