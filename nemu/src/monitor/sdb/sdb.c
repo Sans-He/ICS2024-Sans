@@ -115,7 +115,7 @@ static int cmd_help(char *args) {
 
 void ftrace(char *file_name) {
   is_ftrace_mode = true;
-  Elf64_Ehdr ehdr;
+  Elf32_Ehdr ehdr;
   printf("ftrace: file_name=%s\n", file_name);
   int fd = open(file_name, O_RDONLY);
   if(fd < 0) {
