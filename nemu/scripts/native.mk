@@ -27,6 +27,10 @@ $(BINARY):: compile_git
 override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt
 override ARGS += $(ARGS_DIFF)
 
+ifeq ($(FTRACE),1)
+	override ARGS += -f $(IMG).elf
+endif
+
 ifeq ($(BATCH),1)
 	override ARGS += -b
 endif
