@@ -153,6 +153,7 @@ void ftrace(char *file_name) {
   printf("symtab_index=%d\n", symtab_index);
   Elf32_Sym symtab[10000];
   ret = pread(fd, &symtab , Shdr[symtab_index].sh_size, Shdr[symtab_index].sh_offset);
+  int sym_num = Shdr[symtab_index].sh_size / sizeof(Elf32_Sym);
 //找到字符串表
   int strtab_index = -1;
   for (int i = 0; i < ehdr.e_shnum; i++){
@@ -164,7 +165,7 @@ void ftrace(char *file_name) {
   printf("strtab_index=%d\n", strtab_index);
   char strtab_name[Shdr[strtab_index].sh_size];
   ret = pread(fd, strtab_name , Shdr[strtab_index].sh_size, Shdr[strtab_index].sh_offset);
-  for(int i = 0; i < 50;i++){
+  for(int i = 0; i < sym_num;i++){
     printf("symtab[%d]: st_name=%s, st_value=%x, st_size=%d, st_info=%d, st_other=%d, st_shndx=%d\n",
            i, symtab[i].st_name + strtab_name, symtab[i].st_value, symtab[i].st_size,
            symtab[i].st_info, symtab[i].st_other, symtab[i].st_shndx);
