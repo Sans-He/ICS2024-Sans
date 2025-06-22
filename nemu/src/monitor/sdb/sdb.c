@@ -23,11 +23,20 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-struct ftrace_node{
-  char name[100];
-  vaddr_t addr;
-  int size;
-} f_node[10000];
+#ifndef FTRACE
+#define FTRACE 1
+  struct ftrace_node{
+    char name[100];
+    vaddr_t addr;
+    int size;
+  };
+#endif
+
+struct ftrace_node f_node[10000];
+
+void ftrace_i(word_t src1, word_t imm, int rd) {
+  printf("1213");
+}
 
 static int is_batch_mode = false;
 static int is_ftrace_mode = false;

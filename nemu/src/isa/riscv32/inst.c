@@ -18,9 +18,22 @@
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
 
+#ifndef FTRACE
+#define FTRACE 1
+  struct ftrace_node{
+    char name[100];
+    vaddr_t addr;
+    int size;
+  };
+#endif 
+
 #define R(i) gpr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
+
+extern struct ftrace_node f_node[10000];
+void ftrace_i(word_t src1, word_t imm, int rd); 
+
 
 enum {
   TYPE_I, TYPE_U, TYPE_S,
@@ -41,6 +54,8 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
   int rs1 = BITS(i, 19, 15);
   int rs2 = BITS(i, 24, 20);
   *rd     = BITS(i, 11, 7);
+  int op = BITS(i, 6, 0);
+
   switch (type) {
     case TYPE_I: src1R();          immI(); break;
     case TYPE_U:                   immU(); break;
@@ -50,6 +65,9 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
     case TYPE_B: src1R(); src2R(); *imm = SEXT(BITS(i, 31, 31) << 12 | BITS(i, 7, 7) << 11 | BITS(i, 30, 25) << 5 | BITS(i, 11, 8) << 1, 13); break;
     case TYPE_R: src1R(); src2R(); *imm = 0; break;
     default: panic("unsupported type = %d", type);
+  }
+  if(op == 0b1101111) {
+    ftrace_i(*src1, *imm, *rd);
   }
 }
 
@@ -72,7 +90,6 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 000 ????? 00100 11", addi   , I, R(rd) = src1 + imm);
   INSTPAT("??????? ????? ????? ??? ????? 11011 11", jal    , J, s->dnpc = s->pc + imm ; R(rd) = s->pc + 4);
   INSTPAT("??????? ????? ????? 010 ????? 01000 11", sd     , S, Mw(src1 + imm, 4, src2));
-  INSTPAT("??????? ????? ????? 000 ????? 11001 11", jalr   , I, s->dnpc = (src1 + imm) & ~1; R(rd) = s->pc + 4);
   INSTPAT("??????? ????? ????? 010 ????? 00000 11", lw     , I, R(rd) = Mr(src1 + imm, 4));
   INSTPAT("0000000 ????? ????? 000 ????? 01100 11", sd     , S, R(rd) = src1 + src2;);
   INSTPAT("0100000 ????? ????? 000 ????? 01100 11", sd     , S, R(rd) = src1 - src2;);
@@ -92,6 +109,8 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak , N, NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv    , N, INV(s->pc));
   INSTPAT_END();
+
+
 
   R(0) = 0; // reset $zero to 0
 
