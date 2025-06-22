@@ -67,7 +67,7 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
     case TYPE_R: src1R(); src2R(); *imm = 0; break;
     default: panic("unsupported type = %d", type);
   }
-  if(BITS(i, 6, 0) == 0b1100111&& is_ftrace_mode) {
+  if(BITS(i, 6, 0) == 0b1101111&& is_ftrace_mode) {
     ftrace_i(*src1, *imm, *rd);
   }
 }
