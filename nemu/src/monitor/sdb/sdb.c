@@ -118,6 +118,10 @@ void ftrace(char *file_name) {
   Elf32_Ehdr ehdr;
 //解析符号表
   int fd = open(file_name, O_RDONLY);
+  if(fd < 0) {
+    perror("Failed to open ELF file");
+    return;
+  }
   int ret = read(fd, &ehdr, sizeof(ehdr));
   if (ret != sizeof(ehdr)) {
     perror("Failed to read ELF header");
