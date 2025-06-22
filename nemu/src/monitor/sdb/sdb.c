@@ -37,7 +37,7 @@ int sym_num;
 
 void ftrace_i(word_t src1, word_t imm, int rd, word_t pc) {
   word_t func = pc + imm;
-  printf("ftrace: call %08x\n", func);
+  //printf("ftrace: call %08x\n", func);
   for(int i=0 ; i<sym_num; i++){
     if(func == f_node[i].addr){
       printf("ftrace: %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
