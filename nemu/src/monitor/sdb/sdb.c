@@ -23,6 +23,11 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+struct ftrace_node{
+  char name[100];
+  vaddr_t addr;
+  int size;
+} f_node[10000];
 
 static int is_batch_mode = false;
 static int is_ftrace_mode = false;
@@ -166,9 +171,13 @@ void ftrace(char *file_name) {
   char strtab_name[Shdr[strtab_index].sh_size];
   ret = pread(fd, strtab_name , Shdr[strtab_index].sh_size, Shdr[strtab_index].sh_offset);
   for(int i = 0; i < sym_num;i++){
-    printf("symtab[%d]: st_name=%s, st_value=%x, st_size=%d, st_info=%d, st_other=%d, st_shndx=%d\n",
-           i, symtab[i].st_name + strtab_name, symtab[i].st_value, symtab[i].st_size,
-           symtab[i].st_info, symtab[i].st_other, symtab[i].st_shndx);
+    int type = ELF32_ST_TYPE(symtab[i].st_info);
+    if(type == STT_FUNC && symtab[i].st_value != 0) {
+      strcpy(f_node[i].name, strtab_name + symtab[i].st_name);
+      f_node[i].addr = symtab[i].st_value;
+      f_node[i].size = symtab[i].st_size;
+      printf("f_node[%d]: name=%s, addr=0x%x, size=%d\n", i, f_node[i].name, f_node[i].addr, f_node[i].size);
+    }
   }
   return;
 }
