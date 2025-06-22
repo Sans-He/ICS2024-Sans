@@ -18,13 +18,16 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
-#include "ftrace.h"
-#include <stdio.h>
+
 
 static int is_batch_mode = false;
 
 void init_regex();
 void init_wp_pool();
+
+void ftrace(char *file_name) {
+  return; // ftrace is not implemented in NEMU
+}
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 static char* rl_gets() {
@@ -49,15 +52,6 @@ static int cmd_c(char *args) {
   return 0;
 }
 
-static int cmd_f(char *args) {
-  /* This command is used to trace the execution of the program.
-   * It can be implemented to enable or disable instruction tracing.
-   * For now, we will just print a message indicating that tracing is enabled.
-   */
-  
-
-  return 0;
-}
 
 static int cmd_q(char *args) {
   /* Set the NEMU state to NEMU_QUIT, which will cause the engine to exit. */
@@ -88,7 +82,6 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "\"","calculate the expression", cmd_cal },
-  { "f","ftrace",cmd_f}
   /* TODO: Add more commands */
 
 };
