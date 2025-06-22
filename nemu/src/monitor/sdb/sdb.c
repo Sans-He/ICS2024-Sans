@@ -38,22 +38,25 @@ int ftrace_layer = 0;
 
 void ftrace_call_i(word_t src1, word_t imm, int rd, word_t pc) {
   word_t func = pc + imm;
+  FILE *file = fopen("/home/sans/code/ics2024/nemu/build/ftrace.log", "a");
   //printf("ftrace: call %08x\n", func);
   for(int i=0 ; i<sym_num; i++){
     if(func == f_node[i].addr){
-      printf("ftrace: call %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      fprintf(file,"ftrace: call %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
       ftrace_layer++;
       break;
     }
   }
+  fclose(file);
 }
 
 void ftrace_ret_i(word_t src1, word_t imm, int rd, word_t pc) {
   //printf("ftrace: ret %08x\n", pc);
+  FILE *file = fopen("/home/sans/code/ics2024/nemu/build/ftrace.log", "a");
   word_t func = pc;
   for(int i=0 ; i<sym_num; i++){
     if(pc > f_node[i].addr && pc < f_node[i].addr + f_node[i].size) {
-      printf("ftrace: return from %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      fprintf(file,"ftrace: return from %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
       ftrace_layer--;
       if(ftrace_layer < 0) {
         ftrace_layer = 0;
@@ -153,6 +156,8 @@ static int cmd_help(char *args) {
 }
 
 void ftrace(char *file_name) {
+  FILE *file = fopen("/home/sans/code/ics2024/nemu/build/ftrace.log", "w");
+  fclose(file);
   is_ftrace_mode = true;
   Elf32_Ehdr ehdr;
   printf("ftrace: file_name=%s\n", file_name);
