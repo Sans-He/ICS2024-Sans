@@ -122,7 +122,7 @@ void ftrace(char *file_name) {
     perror("Failed to open ELF file");
     return;
   }
-  int ret = pread(fd, &ehdr, 0,sizeof(ehdr));
+  int ret = pread(fd, &ehdr, sizeof(ehdr),0);
   if (ret != sizeof(ehdr)) {
     perror("Failed to read ELF header");
     close(fd);
@@ -132,7 +132,7 @@ void ftrace(char *file_name) {
   fflush(stdout);
 //找到段头表
   Elf32_Shdr Shdr[10000];
-  ret = pread(fd, &Shdr , ehdr.e_shoff, ehdr.e_shentsize * ehdr.e_shnum); 
+  ret = pread(fd, &Shdr , ehdr.e_shentsize * ehdr.e_shnum, ehdr.e_shoff); 
   if (ret != ehdr.e_shentsize* ehdr.e_shnum) {
     perror("Failed to read ELF header");
     close(fd);
@@ -140,7 +140,7 @@ void ftrace(char *file_name) {
   }
   Elf32_Shdr *shstrtab = &Shdr[ehdr.e_shstrndx];
   char shstrtab_name[shstrtab->sh_size];
-  ret = pread(fd, shstrtab_name, shstrtab->sh_offset , shstrtab->sh_size);
+  ret = pread(fd, shstrtab_name , shstrtab->sh_size, shstrtab->sh_offset);
   printf("shstrtab_name=%s\n", shstrtab_name);
   return;
 }
