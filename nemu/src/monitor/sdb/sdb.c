@@ -141,7 +141,7 @@ void ftrace(char *file_name) {
   Elf32_Shdr *shstrtab = &Shdr[ehdr.e_shstrndx];
   char shstrtab_name[shstrtab->sh_size];
   ret = pread(fd, shstrtab_name , shstrtab->sh_size, shstrtab->sh_offset);
-  printf("shstrtab_name=%s\n", shstrtab_name + Shdr[2].sh_name);
+  printf("shstrtab_name=%s\n", shstrtab_name + Shdr[1].sh_name);
   return;
 }
 
