@@ -122,13 +122,12 @@ void ftrace(char *file_name) {
     perror("Failed to open ELF file");
     return;
   }
-  int ret = read(fd, &ehdr, sizeof(ehdr));
+  int ret = pread(fd, &ehdr, 0,sizeof(ehdr));
   if (ret != sizeof(ehdr)) {
     perror("Failed to read ELF header");
     close(fd);
     return;
   }
-  printf("ELF_magic: magic=0x%x\n", ehdr.e_ident[0]);
   printf("ELF_sh_num:shnum=%d\n", ehdr.e_shnum);
   fflush(stdout);
 //找到段头表
