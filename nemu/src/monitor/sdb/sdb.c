@@ -33,13 +33,20 @@
 #endif
 
 struct ftrace_node f_node[10000];
+int sym_num;
 
 void ftrace_i(word_t src1, word_t imm, int rd) {
-  printf("1213");
+  word_t func = (src1 + imm) & ~1;
+  for(int i=0;i<sym_num;i++){
+    if(func == f_node[i].addr){
+      printf("ftrace: %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      break;
+    }
+  }
 }
 
 static int is_batch_mode = false;
-static int is_ftrace_mode = false;
+int is_ftrace_mode = false;
 
 void init_regex();
 void init_wp_pool();
@@ -167,7 +174,7 @@ void ftrace(char *file_name) {
   printf("symtab_index=%d\n", symtab_index);
   Elf32_Sym symtab[10000];
   ret = pread(fd, &symtab , Shdr[symtab_index].sh_size, Shdr[symtab_index].sh_offset);
-  int sym_num = Shdr[symtab_index].sh_size / sizeof(Elf32_Sym);
+  sym_num = Shdr[symtab_index].sh_size / sizeof(Elf32_Sym);
 //找到字符串表
   int strtab_index = -1;
   for (int i = 0; i < ehdr.e_shnum; i++){
