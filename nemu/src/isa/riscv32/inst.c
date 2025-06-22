@@ -35,7 +35,7 @@ extern bool is_ftrace_mode;
 
 
 extern struct ftrace_node f_node[10000];
-void ftrace_i(word_t src1, word_t imm, int rd); 
+void ftrace_i(word_t src1, word_t imm, int rd, word_t pc); 
 
 
 enum {
@@ -68,7 +68,7 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
     default: panic("unsupported type = %d", type);
   }
   if(BITS(i, 6, 0) == 0b1101111&& is_ftrace_mode) {
-    ftrace_i(*src1, *imm, *rd);
+    ftrace_i(*src1, *imm, *rd, s->pc);
   }
 }
 
