@@ -34,13 +34,30 @@
 
 struct ftrace_node f_node[10000];
 int sym_num;
+int ftrace_layer = 0;
 
-void ftrace_i(word_t src1, word_t imm, int rd, word_t pc) {
+void ftrace_call_i(word_t src1, word_t imm, int rd, word_t pc) {
   word_t func = pc + imm;
   //printf("ftrace: call %08x\n", func);
   for(int i=0 ; i<sym_num; i++){
     if(func == f_node[i].addr){
-      printf("ftrace: %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      printf("ftrace: call %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      ftrace_layer++;
+      break;
+    }
+  }
+}
+
+void ftrace_ret_i(word_t src1, word_t imm, int rd, word_t pc) {
+  //printf("ftrace: ret %08x\n", pc);
+  word_t func = pc;
+  for(int i=0 ; i<sym_num; i++){
+    if(pc > f_node[i].addr && pc < f_node[i].addr + f_node[i].size) {
+      printf("ftrace: return from %s(%d) at " FMT_WORD "\n", f_node[i].name, f_node[i].size, func);
+      ftrace_layer--;
+      if(ftrace_layer < 0) {
+        ftrace_layer = 0;
+      }
       break;
     }
   }
