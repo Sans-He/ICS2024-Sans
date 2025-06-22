@@ -64,6 +64,7 @@ void ftrace_ret_i(word_t src1, word_t imm, int rd, word_t pc) {
       break;
     }
   }
+  fclose(file);
 }
 
 static int is_batch_mode = false;
