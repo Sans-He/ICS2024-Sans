@@ -28,7 +28,7 @@ override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt
 override ARGS += $(ARGS_DIFF)
 
 ifeq ($(FTRACE),1)
-	override ARGS += -f $(IMG:.bin = .elf)
+	override ARGS += -f $(IMG:.bin=.elf)
 endif
 
 ifeq ($(BATCH),1)
