@@ -129,6 +129,7 @@ void ftrace(char *file_name) {
     return;
   }
   printf("ELF:shnum=%d", ehdr.e_shnum);
+  fflush(stdout);
 //找到段头表
   Elf32_Shdr Shdr[200];
   ret = pread(fd, &Shdr , ehdr.e_shoff, ehdr.e_shentsize * ehdr.e_shnum); 
