@@ -128,10 +128,10 @@ void ftrace(char *file_name) {
     close(fd);
     return;
   }
-  printf("ELF:shnum=%d", ehdr.e_shnum);
+  printf("ELF:shnum=%d\n", ehdr.e_shnum);
   fflush(stdout);
 //找到段头表
-  Elf32_Shdr Shdr[200];
+  Elf32_Shdr Shdr[10000];
   ret = pread(fd, &Shdr , ehdr.e_shoff, ehdr.e_shentsize * ehdr.e_shnum); 
   if (ret != ehdr.e_shentsize* ehdr.e_shnum) {
     perror("Failed to read ELF header");
