@@ -115,15 +115,23 @@ static int cmd_help(char *args) {
 
 void ftrace(char *file_name) {
   is_ftrace_mode = true;
+  Elf32_Ehdr ehdr;
+//解析符号表
+  int fd = open(file_name, O_RDONLY);
+  int ret = read(fd, &ehdr, sizeof(ehdr));
+  if (ret != sizeof(ehdr)) {
+    perror("Failed to read ELF header");
+    close(fd);
+    return;
+  }
+//找到段头表
+  ret = read(fd, (void *)((uintptr_t)&ehdr + ehdr.e_shnum), ehdr.e_phnum * ehdr.e_phentsize);
+  if (ret != sizeof(ehdr)) {
+    perror("Failed to read ELF header");
+    close(fd);
+    return;
+  }
   printf("Ftrace mode enabled, outputting to '%s'.\n", file_name);
-//   Elf32_Ehdr ehdr;
-// //解析符号表
-//   int fd = open(file_name, O_RDONLY);
-//   read(fd, &ehdr, sizeof(ehdr));
-// //找到段头表
-//   read(fd, (void *)((uintptr_t)&ehdr + ehdr.e_shnum), ehdr.e_phnum * ehdr.e_phentsize);
-
-//   printf("Ftrace mode enabled, outputting to '%s'.\n", file_name);
   return;
 }
 
