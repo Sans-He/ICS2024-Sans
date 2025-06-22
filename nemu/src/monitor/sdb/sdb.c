@@ -141,7 +141,16 @@ void ftrace(char *file_name) {
   Elf32_Shdr *shstrtab = &Shdr[ehdr.e_shstrndx];
   char shstrtab_name[shstrtab->sh_size];
   ret = pread(fd, shstrtab_name , shstrtab->sh_size, shstrtab->sh_offset);
-  printf("shstrtab_name=%s\n", shstrtab_name + Shdr[1].sh_name);
+  //printf("shstrtab_name=%s\n", shstrtab_name + Shdr[1].sh_name);
+//找到符号表
+  int symtab_index = -1;
+  for (int i = 0; i < ehdr.e_shnum; i++) {
+    if (Shdr[i].sh_type == SHT_SYMTAB) {
+      symtab_index = i;
+      break;
+    }
+  }
+  printf("symtab_index=%d\n", symtab_index);
   return;
 }
 
