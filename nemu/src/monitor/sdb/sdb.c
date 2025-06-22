@@ -115,6 +115,7 @@ static int cmd_help(char *args) {
 
 void ftrace(char *file_name) {
   is_ftrace_mode = true;
+  printf("Ftrace mode enabled, outputting to '%s'.\n", file_name);
 //   Elf32_Ehdr ehdr;
 // //解析符号表
 //   int fd = open(file_name, O_RDONLY);
