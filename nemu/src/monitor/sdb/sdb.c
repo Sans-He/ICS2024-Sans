@@ -18,16 +18,18 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
+#include <elf.h>
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 
 static int is_batch_mode = false;
+static int is_ftrace_mode = false;
 
 void init_regex();
 void init_wp_pool();
 
-void ftrace(char *file_name) {
-  return; // ftrace is not implemented in NEMU
-}
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 static char* rl_gets() {
@@ -110,6 +112,20 @@ static int cmd_help(char *args) {
   }
   return 0;
 }
+
+void ftrace(char *file_name) {
+  is_ftrace_mode = true;
+//   Elf32_Ehdr ehdr;
+// //解析符号表
+//   int fd = open(file_name, O_RDONLY);
+//   read(fd, &ehdr, sizeof(ehdr));
+// //找到段头表
+//   read(fd, (void *)((uintptr_t)&ehdr + ehdr.e_shnum), ehdr.e_phnum * ehdr.e_phentsize);
+
+//   printf("Ftrace mode enabled, outputting to '%s'.\n", file_name);
+  return;
+}
+
 
 void sdb_set_batch_mode() {
   is_batch_mode = true;
