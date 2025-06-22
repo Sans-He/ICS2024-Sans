@@ -117,6 +117,7 @@ void ftrace(char *file_name) {
   is_ftrace_mode = true;
   Elf32_Ehdr ehdr;
 //解析符号表
+  printf("ftrace: file_name=%s\n", file_name);
   int fd = open(file_name, O_RDONLY);
   if(fd < 0) {
     perror("Failed to open ELF file");
