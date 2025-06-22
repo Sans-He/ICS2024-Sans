@@ -116,7 +116,6 @@ static int cmd_help(char *args) {
 void ftrace(char *file_name) {
   is_ftrace_mode = true;
   Elf32_Ehdr ehdr;
-//解析符号表
   printf("ftrace: file_name=%s\n", file_name);
   int fd = open(file_name, O_RDONLY);
   if(fd < 0) {
@@ -131,12 +130,17 @@ void ftrace(char *file_name) {
   }
   printf("ELF:shnum=%d", ehdr.e_shnum);
 //找到段头表
-  // ret = read(fd, (void *)((uintptr_t)&ehdr + ehdr.e_shnum), ehdr.e_phnum * ehdr.e_phentsize);
-  // if (ret != sizeof(ehdr)) {
-  //   perror("Failed to read ELF header");
-  //   close(fd);
-  //   return;
-  // }
+  Elf32_Shdr Shdr[200];
+  ret = pread(fd, &Shdr , ehdr.e_shoff, ehdr.e_shentsize * ehdr.e_shnum); 
+  if (ret != ehdr.e_shentsize* ehdr.e_shnum) {
+    perror("Failed to read ELF header");
+    close(fd);
+    return;
+  }
+  Elf32_Shdr *shstrtab = &Shdr[ehdr.e_shstrndx];
+  char shstrtab_name[shstrtab->sh_size];
+  ret = pread(fd, shstrtab_name, shstrtab->sh_offset , shstrtab->sh_size);
+  printf("shstrtab_name=%s\n", shstrtab_name);
   return;
 }
 
