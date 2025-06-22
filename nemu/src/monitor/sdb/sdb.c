@@ -128,7 +128,8 @@ void ftrace(char *file_name) {
     close(fd);
     return;
   }
-  printf("ELF:shnum=%d\n", ehdr.e_shnum);
+  printf("ELF_magic: magic=0x%x\n", ehdr.e_ident[EI_MAG0] << 24 | ehdr.e_ident[EI_MAG1] << 16 | ehdr.e_ident[EI_MAG2] << 8 | ehdr.e_ident[EI_MAG3]);
+  printf("ELF_sh_num:shnum=%d\n", ehdr.e_shnum);
   fflush(stdout);
 //找到段头表
   Elf32_Shdr Shdr[10000];
