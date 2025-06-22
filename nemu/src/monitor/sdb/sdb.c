@@ -18,6 +18,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
+#include "ftrace.h"
 
 static int is_batch_mode = false;
 
@@ -47,6 +48,15 @@ static int cmd_c(char *args) {
   return 0;
 }
 
+static int cmd_f(char *args) {
+  /* This command is used to trace the execution of the program.
+   * It can be implemented to enable or disable instruction tracing.
+   * For now, we will just print a message indicating that tracing is enabled.
+   */
+  
+
+  return 0;
+}
 
 static int cmd_q(char *args) {
   /* Set the NEMU state to NEMU_QUIT, which will cause the engine to exit. */
@@ -77,6 +87,7 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "\"","calculate the expression", cmd_cal },
+  { "f","ftrace",cmd_f}
   /* TODO: Add more commands */
 
 };
@@ -150,6 +161,7 @@ void sdb_mainloop() {
     if (i == NR_CMD) { printf("Unknown command '%s'\n", cmd); }
   }
 }
+
 
 void init_sdb() {
   /* Compile the regular expressions. */
