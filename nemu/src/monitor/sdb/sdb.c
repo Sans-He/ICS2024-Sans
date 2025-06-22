@@ -151,6 +151,13 @@ void ftrace(char *file_name) {
     }
   }
   printf("symtab_index=%d\n", symtab_index);
+  Elf32_Sym symtab[10000];
+  ret = pread(fd, &symtab , Shdr[symtab_index].sh_size, Shdr[symtab_index].sh_offset);
+  for(int i = 0; i < 10;i++){
+    printf("symtab[%d]: st_name=%d, st_value=%x, st_size=%d, st_info=%d, st_other=%d, st_shndx=%d\n",
+           i, symtab[i].st_name, symtab[i].st_value, symtab[i].st_size,
+           symtab[i].st_info, symtab[i].st_other, symtab[i].st_shndx);
+  }
   return;
 }
 
