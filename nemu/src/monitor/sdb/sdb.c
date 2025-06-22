@@ -19,6 +19,7 @@
 #include <readline/history.h>
 #include "sdb.h"
 #include "ftrace.h"
+#include <stdio.h>
 
 static int is_batch_mode = false;
 
