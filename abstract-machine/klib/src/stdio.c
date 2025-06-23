@@ -12,6 +12,7 @@ int printf(const char *fmt, ...) {
   int pos_fmt = 0;
   int pos_out = 0;
   for(pos_fmt=0; fmt[pos_fmt] != '\0'; pos_fmt++) {
+    assert(pos_out < sizeof(out) - 1); // Ensure we don't overflow the output buffer
     if(fmt[pos_fmt] == '%') {
       pos_fmt++; // Move to the format specifier
       switch(fmt[pos_fmt]) {
