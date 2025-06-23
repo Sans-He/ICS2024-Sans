@@ -1,5 +1,6 @@
 #include <am.h>
 #include <nemu.h>
+#include <riscv.h>
 
 void __am_timer_init() {
 }
