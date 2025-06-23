@@ -52,9 +52,7 @@ int printf(const char *fmt, ...) {
   out[pos_out] = '\0'; // Null-terminate the string
   va_end(args);
   // Output the formatted string to the console
-  for(int i = 0; i < pos_out; i++) {
-    putch(out[i]);
-  }
+  putstr(out);
   return pos_out; // Return the number of characters written
 }
 
