@@ -7,7 +7,7 @@
 
 int printf(const char *fmt, ...) {
   va_list args;
-  char out[1024];
+  char out[2048];
   va_start(args, fmt);
   int pos_fmt = 0;
   int pos_out = 0;
