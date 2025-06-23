@@ -5,38 +5,111 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
-#define printf_max_size 1024
-
-void int_to_string(int num , char * value) {
-
-  char reverse_value[100] = {0};
-  int index = 0;
-  if(num == 0) {
-    // printf("num = %d\n",num);
-    reverse_value[0] = 0 + '1' - 1;
-    index = 1;
+int printf(const char *fmt, ...) {
+  va_list args;
+  char out[2048];
+  va_start(args, fmt);
+  int pos_fmt = 0;
+  int pos_out = 0;
+  for(pos_fmt=0; fmt[pos_fmt] != '\0'; pos_fmt++) {
+    assert(pos_out < sizeof(out) - 1); // Ensure we don't overflow the output buffer
+    if(fmt[pos_fmt] == '%') {
+      pos_fmt++; // Move to the format specifier
+      switch(fmt[pos_fmt]) {
+        case 'd': {
+          int num = va_arg(args, int);
+          char a[20];
+          int count = 0;
+          while(num!=0){
+            a[count] = ((char)('0' + num%10));
+            count++;
+            num /= 10;
+          }
+          for(int j = count - 1; j >= 0; j--) {
+            out[pos_out] = a[j];
+            pos_out++;
+          } 
+          break;
+        }
+        case 's': {
+          char *str = va_arg(args, char *);
+          for(int j = 0; str[j] != '\0'; j++) {
+            out[pos_out] = (str[j]);
+            pos_out++;
+          }
+          break;
+        }
+        default:
+          pos_fmt--; // If not recognized, stay at the current position
+          out[pos_out] = (fmt[pos_fmt]); // Print the character as is
+          pos_out++;
+          break;
+      }
+    } else {
+      out[pos_out] = (fmt[pos_fmt]);
+      pos_out++;  
+    }
   }
-  while(num != 0) {
-    reverse_value [index]  = num%10 + '1' - 1 ;
-    num = num / 10;
-    index ++ ;
+  out[pos_out] = '\0'; // Null-terminate the string
+  va_end(args);
+  // Output the formatted string to the console
+  for(int i=0;i<pos_out;i++) {
+    putch(out[i]);
   }
-  
-  index --;
-  for(int i = 0;i <= index;i++) {
-    value[i] =  reverse_value [ index - i ];
-  }
-  value [(index + 1)]  = '\0';
-} 
-
-int sprintf(char *out, const char *fmt, ...) {
-
-    va_list ap;
-    va_start(ap, fmt);
-    int i = vsprintf(out, fmt, ap);
-    return i;
+  return pos_out; // Return the number of characters written
 }
 
+int vsprintf(char *out, const char *fmt, va_list ap) {
+  panic("Not implemented");
+}
+
+int sprintf(char *out, const char *fmt, ...) {
+  va_list args;
+  va_start(args, fmt);
+  int pos_fmt = 0;
+  int pos_out = 0;
+  for(pos_fmt=0; fmt[pos_fmt] != '\0'; pos_fmt++) {
+    if(fmt[pos_fmt] == '%') {
+      pos_fmt++; // Move to the format specifier
+      switch(fmt[pos_fmt]) {
+        case 'd': {
+          int num = va_arg(args, int);
+          char a[20];
+          int count = 0;
+          while(num!=0){
+            a[count] = ((char)('0' + num%10));
+            count++;
+            num /= 10;
+          }
+          for(int j = count - 1; j >= 0; j--) {
+            out[pos_out] = a[j];
+            pos_out++;
+          } 
+          break;
+        }
+        case 's': {
+          char *str = va_arg(args, char *);
+          for(int j = 0; str[j] != '\0'; j++) {
+            out[pos_out] = (str[j]);
+            pos_out++;
+          }
+          break;
+        }
+        default:
+          pos_fmt--; // If not recognized, stay at the current position
+          out[pos_out] = (fmt[pos_fmt]); // Print the character as is
+          pos_out++;
+          break;
+      }
+    } else {
+      out[pos_out] = (fmt[pos_fmt]);
+      pos_out++;  
+    }
+  }
+  out[pos_out] = '\0'; // Null-terminate the string
+  va_end(args);
+  return pos_out; // Return the number of characters written
+}
 
 int snprintf(char *out, size_t n, const char *fmt, ...) {
   panic("Not implemented");
@@ -45,86 +118,5 @@ int snprintf(char *out, size_t n, const char *fmt, ...) {
 int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
   panic("Not implemented");
 }
-
-int printf(const char *fmt, ...) {
-  va_list ap;
-  va_start(ap, fmt);
-  char out[printf_max_size] ;
-  int i = vsprintf(out, fmt, ap);
-  putstr(out);
-  return i;
-}
-
-int vsprintf(char *out, const char *fmt, va_list ap) {
-  int d  = 0;
-  char *s;
-  char sb_s = 0;
-  int length = 0;
-  while (*fmt) {
-    if(*fmt == '%')   {
-      fmt++ ;
-      if(*fmt < '0' || *fmt > '9') {
-        switch (*fmt) {
-        case 's':              /* string */
-            s = va_arg(ap, char *);
-            out = memcpy(out,s,strlen(s));
-            length += strlen(s);
-            out = out + strlen(s);
-            break;
-        case 'd':              /* int */
-            d = va_arg(ap, int);
-            char num_string[100] = {0};
-            int_to_string(d,num_string);
-            out = memcpy(out,num_string,strlen(num_string));
-            length += strlen(num_string);
-            out += strlen(num_string);
-            break;
-        case 'c':
-            sb_s = (char)va_arg(ap, int);
-            *out = sb_s;
-            out++;
-        default : out = out;        
-        }
-      }else{
-        char presion_buff[1000];
-        int i_presion = 0 ;
-        for(;*fmt >= '0' && *fmt <= '9';fmt++) {
-          presion_buff[i_presion++] = *fmt;
-        }
-        presion_buff[i_presion] = '\0' ;
-        int presion_data = atoi(presion_buff);
-        switch (*fmt) {
-          case 'd':              /* int */
-              d = va_arg(ap, int);
-              char num_string[100] = {0};
-              int_to_string(d,num_string);
-              int presion_temp_num = 0;
-              for(;presion_temp_num < presion_data - strlen(num_string);presion_temp_num ++ ) {
-                if(presion_buff[0] == '0') {
-                  *out = '0';
-                }else {
-                  *out = ' ';
-                }
-                out++;  
-              }
-              out = memcpy(out,num_string,strlen(num_string));
-              length += strlen(num_string);
-              out += strlen(num_string);
-              break;
-          default : out = out;       
-        }
-      }
-    }else{
-      out[0] = *fmt;
-      out++;
-      length ++;
-    }
-    fmt++;
-            // printf(" fmt = %c\n",*fmt);
-    }
-    *out = '\0';
-    return length;
-}
-
 
 #endif
