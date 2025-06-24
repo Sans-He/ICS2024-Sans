@@ -97,7 +97,7 @@ void *memset(void *s, int c, size_t n) {
 }
 
 void *memmove(void *dst, const void *src, size_t n) {
-    printf("%d\n", n);
+    printf("%d", n);
     size_t i = 0;
     for(; i < n; i++) {
       ((uint8_t*)dst)[i] = ((uint8_t*)src)[i];
