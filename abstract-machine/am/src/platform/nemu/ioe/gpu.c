@@ -8,6 +8,9 @@ int h = 0;
 int w = 0;
 
 void __am_gpu_init() {
+  
+  w = inw(0xa0000100+2);  // TODO: get the correct width
+  h = inw(0xa0000100);  // TODO: get the correct height
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
