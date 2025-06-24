@@ -19,7 +19,6 @@
 #include <locale.h>
 #include <stdio.h>
 
-
 char logbuf_ring[30][128];
 int logbuf_idx = 0;
 int max_idx = 30;
@@ -61,9 +60,10 @@ static void exec_once(Decode *s, vaddr_t pc) {
   s->pc = pc;
   s->snpc = pc;
   isa_exec_once(s);
-  cpu.pc = s->dnpc;
+  cpu.pc = s->dnpc; 
   if(s->pc == 0x80003540){
     printf("pc = 0x80003540\n");
+    printf("a2:%d\n",cpu.gpr[10] );
   }
 #ifdef CONFIG_RING_TRACE
   if(logbuf_idx >= max_idx) {
