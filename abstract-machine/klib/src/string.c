@@ -102,8 +102,6 @@ void *memmove(void *dst, const void *src, size_t n) {
       ((uint8_t*)src)[i] = '\0';
     }
     return dst;
-
-
 }
 
 void *memcpy(void *out, const void *in, size_t n) {
