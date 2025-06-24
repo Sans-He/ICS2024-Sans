@@ -50,6 +50,7 @@ void *malloc(size_t size) {
     }else{
       void * return_ptr = mallocing_addr;
       mallocing_addr = (void*)(mallocing_addr + size);
+      printf("malloc successfully\n");
       return return_ptr;
     }
   }
