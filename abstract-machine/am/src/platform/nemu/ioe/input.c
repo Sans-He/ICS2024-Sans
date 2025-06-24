@@ -7,6 +7,7 @@
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   kbd->keydown = 0;
   kbd->keycode = AM_KEY_NONE;
-  kbd->keydown = inl(0xa0000060)>KEYDOWN_MASK? 1:0;
-  kbd->keycode = inl(0xa0000060)&~KEYDOWN_MASK;
+  uint32_t temp_data = inl(KBD_ADDR);
+  kbd->keydown = temp_data >= KEYDOWN_MASK;
+  kbd->keycode = temp_data & ~KEYDOWN_MASK;
 }
