@@ -2,6 +2,7 @@
 #include <klib-macros.h>
 #include <stdint.h>
 
+
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
 size_t strlen(const char *s) {
@@ -96,6 +97,7 @@ void *memset(void *s, int c, size_t n) {
 }
 
 void *memmove(void *dst, const void *src, size_t n) {
+    printf("%d\n", n);
     size_t i = 0;
     for(; i < n; i++) {
       ((uint8_t*)dst)[i] = ((uint8_t*)src)[i];
