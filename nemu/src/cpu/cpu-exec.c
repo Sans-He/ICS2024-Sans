@@ -17,6 +17,7 @@
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <locale.h>
+#include <stdio.h>
 
 
 char logbuf_ring[30][128];
@@ -61,7 +62,9 @@ static void exec_once(Decode *s, vaddr_t pc) {
   s->snpc = pc;
   isa_exec_once(s);
   cpu.pc = s->dnpc;
-
+  if(s->pc == 0x80003540){
+    printf("pc = 0x80003540\n");
+  }
 #ifdef CONFIG_RING_TRACE
   if(logbuf_idx >= max_idx) {
     logbuf_idx = 0;
