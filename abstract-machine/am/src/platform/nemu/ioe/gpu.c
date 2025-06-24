@@ -22,6 +22,7 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
+  printf(" __am_gpu_initing w:%d,h:%d",ctl-> w,ctl->h);
   for(int i=0;i<ctl->h;i++){
     for(int j=0;j<ctl-> w;j++){
       outl((0xa1000000+(i*w+j)*4),((uint32_t*)(ctl->pixels))[i*w+j]) ;
