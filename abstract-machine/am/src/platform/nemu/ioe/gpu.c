@@ -1,5 +1,6 @@
 #include <am.h>
 #include <nemu.h>
+#include <stdio.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
 
@@ -9,6 +10,7 @@ int w = 0;
 void __am_gpu_init() {
   w = inw(0xa0000100+2);  // TODO: get the correct width
   h = inw(0xa0000100);  // TODO: get the correct height
+  printf(" __am_gpu_initing w:%d,h:%d",w,h);
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
