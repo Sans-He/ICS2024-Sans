@@ -9,7 +9,4 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   kbd->keycode = AM_KEY_NONE;
   kbd->keydown = inl(0xa0000060)>KEYDOWN_MASK? 1:0;
   kbd->keycode = inl(0xa0000060)&~KEYDOWN_MASK;
-  if(kbd->keydown != 0){
-    printf("keycode: %d,keydown: %d",kbd->keycode,kbd->keydown);
-  }
 }
