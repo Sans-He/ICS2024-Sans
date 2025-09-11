@@ -36,6 +36,11 @@
 #error Unsupport ISA
 #endif
 
+#define MEPC 0x341
+#define MCAUSE 0x342
+#define MSTATUS 0x300
+#define MTVEC 0x305
+
 union isa_gdb_regs {
   struct {
 #if defined(CONFIG_ISA_mips32)
